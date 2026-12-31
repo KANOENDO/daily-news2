@@ -19,7 +19,7 @@
   要点: 要旨は未読。開いて確かめる。
 
 ## 吉光
-- [ ] 小惑星探査ロボットMINERVA-IIの運用状況(吉光徹雄、久保田孝、ロボティクス・メカトロニクス講演会、2019年) https://www.jstage.jst.go.jp/article/jsmermd/2019/0/2019_2P1-T01/_article/-char/ja
+- [x] 2027-01-01 小惑星探査ロボットMINERVA-IIの運用状況(吉光徹雄、久保田孝、ロボティクス・メカトロニクス講演会、2019年) https://www.jstage.jst.go.jp/article/jsmermd/2019/0/2019_2P1-T01/_article/-char/ja
   要点: はやぶさ2に載せた2台の小型ローバ。2018年9月に高度約50mから小惑星リュウグウへ投下し、自律的な表面探査を始めた。ロボットによる小惑星表面の探査として世界初。補足に2019年の「Hopping performance of asteroid rover MINERVA-II」 https://www.jstage.jst.go.jp/article/jsmemovic/2019.16/0/2019.16_A112/_article/-char/en
 - [ ] Operation result of small hopping rover LEV-1 onboard SLIM lunar landing mission(吉光徹雄、大槻真嗣ほか10名、国際宇宙会議IAC-24、2024年) https://iafastro.directory/iac/archive/browse/IAC-24/A3/IP/84476/ (要旨)
   要点: 質量約2.1kgの跳ねるローバ。1つの車輪で姿勢と跳ぶ向きを制御。母機に頼らず自律で動き、地球へ直接送信。107分間動作し、7回の跳躍を確認。世界初の月面アマチュア無線局。
