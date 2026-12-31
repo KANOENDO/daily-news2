@@ -7,9 +7,10 @@ H = json.load(open(F, encoding='utf-8')); T = dt.datetime.now(dt.timezone(dt.tim
 if sys.argv[1:2] == ['add']:
     n = json.load(open(sys.argv[2], encoding='utf-8')); d = H.setdefault(str(T), {})
     for k in ('papers', 'netflix', 'headlines'):
-        if k in n: assert isinstance(n[k], list), k + ' は配列にする'; d[k] = n[k]
+        if k in n: assert isinstance(n[k], list), k + ' は配列にする'; old = d.get(k, []); d[k] = old + [x for x in n[k] if x not in old]
     json.dump(H, open(F, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print('追記しました', T)
 else:
+    H.pop(str(T), None)  # 同じ日に作り直すとき、今日の分は重複とみなさない
     age = lambda k: (T - dt.date.fromisoformat(k)).days; P = [(k, p) for k in sorted(H) for p in H[k].get('papers', [])]
     print(f'■ 紹介済みの論文 {len(P)}本')
     for k, p in P: print(k, p.get('lab', ''), p['title'], p.get('url', ''), ('/ ' + p.get('talk', '')) if age(k) <= 7 else '')

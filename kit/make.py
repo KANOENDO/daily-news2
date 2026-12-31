@@ -81,6 +81,20 @@ with sync_playwright() as p:
     s = b.new_page(viewport={'width': 794, 'height': 1123}); s.goto('file://' + tmp); s.evaluate('document.fonts.ready'); s.wait_for_timeout(400); s.evaluate(FIX)
     for i, e in enumerate(s.query_selector_all('.page'), 1): e.screenshot(path=f'/tmp/news/{i}.png')
     b.close()
+# --- 量と中身の検査 ---
+MIN = {1: 1500, 2: 1650, 3: 1200, 4: 1650, 5: 1300}
+NEED = {'world': (3, '世界情勢と経済'), 'jp': (5, '日本の主要ニュース'), 'ai': (4, 'AIニュース'), 'semi': (4, '半導体・電気電子'), 'spc': (1, '宇宙開発ニュース'), 'tr': (2, '旅行')}
+EMPTY = re.compile('取得できず|確認できず|見つから|見つけられ|更新なし|動きなし|復習')
+for i in range(total):
+    n, h = i + 1, parts[i*3+2]; c = len(re.sub(r'\s|<[^>]*>', '', h))
+    if c < MIN.get(n, 0): bad.append(f'【量不足】{n}ページ目は{c}字(最低{MIN[n]}字)')
+    for k, s in re.findall(r'<section class="sec (\w+)">(.*?)</section>', h, re.S):
+        a = [x for x in re.findall(r'<article class="item(?! sched)[^"]*">(.*?)</article>', s, re.S)]
+        t = [re.sub(r'<[^>]*>', '', (re.findall(r'<h3>(.*?)</h3>', x, re.S) or [''])[0]) for x in a]
+        empty = [x for x in t if EMPTY.search(x)]
+        if empty and k != 'mus': bad.append(f'【中身なし】{n}ページ目「{empty[0]}」を、調べ直して実際の話題に差し替える')
+        if k in NEED and len(a) - len(empty) < NEED[k][0]: bad.append(f'【本数不足】{NEED[k][1]}は{len(a)-len(empty)}本(最低{NEED[k][0]}本)')
+    if n == 1 and D.weekday() != 6 and EMPTY.search(''.join(re.findall(r'<p class="one">(.*?)</p>|<!--', h)[:1])): bad.append('【中身なし】1ページ目が論文の紹介になっていない。kit/papers.md の在庫から選ぶ')
 if total != 5: bad.append(f'ページ数が {total}(5ページにする)')
 size = sum(os.path.getsize(f) for f in glob.glob(OUT + '/page*.png') + [OUT + '/news.pdf']) / 1e6
 print(date, f'{total}ページ 合計{size:.1f}MB'); print('\n'.join('・' + x for x in bad) if bad else '検査OK')
