@@ -11,7 +11,7 @@ D = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now
 COL = [('月','#27357e','#e6e8f5'),('火','#b0400b','#fae9df'),('水','#1565b3','#e1eefa'),('木','#00694f','#dcefe7'),
        ('金','#75570a','#f5eeda'),('土','#66389c','#eee6f7'),('日','#9a1f60','#f8e5ef')]
 W, MAIN, TINT = COL[D.weekday()]
-LIB, ICON = json.loads(rd('illust.json')), json.loads(rd('section_icons.json')); bad = []
+LIB, ICON = json.loads(rd('illust.json')), json.loads(rd('section_icons.json')); bad = []; NEAR = []
 
 def art(m):
     k = m.group(1)
@@ -26,6 +26,7 @@ def chart(m):
     except Exception: bad.append('chart の data は「名前=数値;名前=数値」で2〜8個、fmt は小数の桁数'); return ''
     v = [y for _, y in P]; f = lambda y: f'{y:,.{n}f}{a.get("unit","")}'; o = ''; c = len(P); step = 196 / c
     line = a.get('type') == 'line'
+    if not line and min(v) > 0 and min(v) / max(v) > .95 and max(v) != min(v): NEAR.append(a.get('title', ''))
     if min(v) < 0 and not line: bad.append('負の値がある chart は type="line" にする'); return ''
     if line:
         lo, hi = min(v), max(v); q = [(6 + step * (i + .5), 88 - 56 * (y - lo) / ((hi - lo) or 1)) for i, y in enumerate(v)]
@@ -95,6 +96,9 @@ for i in range(total):
         if empty and k != 'mus': bad.append(f'【中身なし】{n}ページ目「{empty[0]}」を、調べ直して実際の話題に差し替える')
         if k in NEED and len(a) - len(empty) < NEED[k][0]: bad.append(f'【本数不足】{NEED[k][1]}は{len(a)-len(empty)}本(最低{NEED[k][0]}本)')
     if n == 1 and D.weekday() != 6 and EMPTY.search(''.join(re.findall(r'<p class="one">(.*?)</p>|<!--', h)[:1])): bad.append('【中身なし】1ページ目が論文の紹介になっていない。kit/papers.md の在庫から選ぶ')
+if NEAR and len(NEAR) == body.count('<figure class="ch">'): bad.append(f'【グラフ】どの棒グラフも高さがほぼ同じで、差が見えない: {NEAR}。差が見える数値にするか、5か月分以上の推移を type="line" で見せる')
+for f in re.findall(r'<section class="flow">.*?</section>', src, re.S):
+    if 'il="pinhole"' in f: bad.append('【イラスト】pinhole は文字が入った横長の図なので、3コマの絵には使わない(基礎知識だけ)')
 if total != 5: bad.append(f'ページ数が {total}(5ページにする)')
 size = sum(os.path.getsize(f) for f in glob.glob(OUT + '/page*.png') + [OUT + '/news.pdf']) / 1e6
 print(date, f'{total}ページ 合計{size:.1f}MB'); print('\n'.join('・' + x for x in bad) if bad else '検査OK')
